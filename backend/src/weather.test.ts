@@ -59,6 +59,36 @@ describe('SingaporeWeatherClient weather metrics', () => {
           ],
         },
       },
+      psi: {
+        code: 0,
+        data: {
+          regionMetadata: [
+            { name: 'central', labelLocation: { latitude: 1.35735, longitude: 103.82 } },
+          ],
+          items: [
+            {
+              timestamp,
+              updatedTimestamp: timestamp,
+              readings: { psi_twenty_four_hourly: { central: 40 } },
+            },
+          ],
+        },
+      },
+      pm25: {
+        code: 0,
+        data: {
+          regionMetadata: [
+            { name: 'central', labelLocation: { latitude: 1.35735, longitude: 103.82 } },
+          ],
+          items: [
+            {
+              timestamp,
+              updatedTimestamp: timestamp,
+              readings: { pm25_one_hourly: { central: 4 } },
+            },
+          ],
+        },
+      },
       'twenty-four-hr-forecast': {
         code: 0,
         data: {
@@ -126,6 +156,9 @@ describe('SingaporeWeatherClient weather metrics', () => {
       wind_speed_knots: 6.5,
       wind_direction_degrees: 180,
       uv_index: 6,
+      psi_twenty_four_hourly: 40,
+      pm25_one_hourly: 4,
+      air_quality_region: 'central',
       forecast_low_c: 25,
       forecast_high_c: 34,
       forecast_periods: [
@@ -150,6 +183,8 @@ describe('SingaporeWeatherClient weather metrics', () => {
         'wind-speed',
         'wind-direction',
         'uv',
+        'psi',
+        'pm25',
         'two-hr-forecast',
         'twenty-four-hr-forecast',
         'four-day-outlook',

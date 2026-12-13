@@ -110,8 +110,15 @@ export function StoreProvider({ children }: ProviderProps) {
       weather.wind_speed_knots,
       weather.wind_direction_degrees,
       weather.uv_index,
+      weather.psi_twenty_four_hourly,
+      weather.pm25_one_hourly,
     ].some((value) => value === null);
-    if (!hasMissingMetric && weather.daily_forecast.length > 0) return;
+    if (
+      !hasMissingMetric &&
+      weather.air_quality_region !== null &&
+      weather.daily_forecast.length > 0
+    )
+      return;
     if (attemptedWeatherRefreshes.current.has(selected.id)) return;
 
     attemptedWeatherRefreshes.current.add(selected.id);

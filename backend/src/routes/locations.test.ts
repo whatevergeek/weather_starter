@@ -72,12 +72,20 @@ describe('locations API', () => {
         condition: 'Cloudy',
         area: 'Bishan',
         temperature_c: 29,
+        psi_twenty_four_hourly: 42,
+        pm25_one_hourly: 9,
+        air_quality_region: 'central',
       },
     });
 
     const listResponse = await request(app).get('/api/locations').expect(200);
     expect(listResponse.body.locations).toHaveLength(1);
     expect(listResponse.body.locations[0].weather.condition).toBe('Cloudy');
+    expect(listResponse.body.locations[0].weather).toMatchObject({
+      psi_twenty_four_hourly: 42,
+      pm25_one_hourly: 9,
+      air_quality_region: 'central',
+    });
   });
 
   it('deletes an existing location and returns 404 for a missing location', async () => {

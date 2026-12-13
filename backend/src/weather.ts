@@ -198,6 +198,7 @@ export class SingaporeWeatherClient {
       windSpeedResult,
       windDirectionResult,
       uvResult,
+      airQualityResult,
       dayResult,
       fourDayResult,
     ] = await Promise.allSettled([
@@ -208,6 +209,7 @@ export class SingaporeWeatherClient {
       this.fetchNearestReading('wind-speed', latitude, longitude),
       this.fetchNearestReading('wind-direction', latitude, longitude),
       this.fetchUvIndex(),
+      this.fetchAirQuality(latitude, longitude),
       this.fetchTwentyFourHourForecast(latitude, longitude),
       this.fetchFourDayForecast(),
     ]);
@@ -234,6 +236,11 @@ export class SingaporeWeatherClient {
     if (uvResult.status === 'fulfilled') {
       snapshot.uv_index = uvResult.value.value;
     }
+    if (airQualityResult.status === 'fulfilled') {
+      snapshot.psi_twenty_four_hourly = airQualityResult.value.psi;
+      snapshot.pm25_one_hourly = airQualityResult.value.pm25;
+      snapshot.air_quality_region = airQualityResult.value.region;
+    }
     if (dayResult.status === 'fulfilled') {
       snapshot.forecast_low_c = dayResult.value.low;
       snapshot.forecast_high_c = dayResult.value.high;
@@ -253,6 +260,7 @@ export class SingaporeWeatherClient {
           ? windDirectionResult.value.timestamp
           : null,
         uvResult.status === 'fulfilled' ? uvResult.value.timestamp : null,
+        airQualityResult.status === 'fulfilled' ? airQualityResult.value.timestamp : null,
         dayResult.status === 'fulfilled' ? dayResult.value.timestamp : null,
         fourDayResult.status === 'fulfilled' ? fourDayResult.value.timestamp : null,
       ]) ?? '';
