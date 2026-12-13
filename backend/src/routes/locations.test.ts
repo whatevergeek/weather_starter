@@ -75,6 +75,17 @@ describe('locations API', () => {
         psi_twenty_four_hourly: 42,
         pm25_one_hourly: 9,
         air_quality_region: 'central',
+        forecast_low_c: 25,
+        forecast_high_c: 32,
+        forecast_periods: [{ label: 'Now', forecast: 'Cloudy' }],
+        daily_forecast: [
+          {
+            date: '2026-05-04',
+            forecast: 'Cloudy',
+            temperature_low_c: 25,
+            temperature_high_c: 32,
+          },
+        ],
       },
     });
 
@@ -85,6 +96,15 @@ describe('locations API', () => {
       psi_twenty_four_hourly: 42,
       pm25_one_hourly: 9,
       air_quality_region: 'central',
+      forecast_periods: [{ label: 'Now', forecast: 'Cloudy' }],
+      daily_forecast: [
+        {
+          date: '2026-05-04',
+          forecast: 'Cloudy',
+          temperature_low_c: 25,
+          temperature_high_c: 32,
+        },
+      ],
     });
   });
 

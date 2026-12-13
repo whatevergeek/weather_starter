@@ -124,26 +124,22 @@ interface TwentyFourHourPayload {
 }
 
 interface FourDayPayload {
-  code?: number;
-  errorMsg?: string;
-  data?: {
-    records?: Array<{
-      timestamp?: string;
-      updatedTimestamp?: string;
-      forecasts?: Array<{
-        day?: string;
-        timestamp?: string;
-        forecast?: {
-          text?: string;
-          summary?: string;
-        };
-        temperature?: {
-          low?: number | string;
-          high?: number | string;
-        };
-      }>;
-    }>;
+  api_info?: {
+    status?: string;
   };
+  items?: Array<{
+    update_timestamp?: string;
+    timestamp?: string;
+    forecasts?: Array<{
+      date?: string;
+      timestamp?: string;
+      forecast?: string;
+      temperature?: {
+        low?: number | string;
+        high?: number | string;
+      };
+    }>;
+  }>;
 }
 
 export interface ForecastPeriod {
@@ -397,30 +393,34 @@ export class SingaporeWeatherClient {
 
   async fetchFourDayForecast(): Promise<{ days: DailyForecast[]; timestamp: string | null }> {
     const payload = await this.fetchJson<FourDayPayload>(
-      `${this.apiBaseUrl()}/v2/real-time/api/four-day-outlook`,
+      `${this.legacyApiBaseUrl()}/v1/environment/4-day-weather-forecast`,
     );
-    if (payload.code !== undefined && payload.code !== 0) {
+    if (payload.api_info?.status && payload.api_info.status !== 'healthy') {
       throw new WeatherProviderError(
-        payload.errorMsg ?? 'Weather provider returned a 4-day forecast error',
+        'Weather provider returned an unhealthy 4-day forecast response',
       );
     }
 
-    const record = payload.data?.records?.[0];
+    const item = payload.items?.[0];
     return {
-      days: (record?.forecasts ?? [])
+      days: (item?.forecasts ?? [])
         .map((forecast) => ({
-          date: forecast.timestamp ?? '',
-          forecast: forecast.forecast?.summary ?? forecast.forecast?.text ?? '',
+          date: forecast.date ?? forecast.timestamp ?? '',
+          forecast: forecast.forecast ?? '',
           temperature_low_c: numberOrNull(forecast.temperature?.low),
           temperature_high_c: numberOrNull(forecast.temperature?.high),
         }))
         .filter((forecast) => forecast.date && forecast.forecast),
-      timestamp: record?.updatedTimestamp ?? record?.timestamp ?? null,
+      timestamp: item?.update_timestamp ?? item?.timestamp ?? null,
     };
   }
 
   private apiBaseUrl(): string {
     return this.options.baseUrl ?? 'https://api-open.data.gov.sg';
+  }
+
+  private legacyApiBaseUrl(): string {
+    return 'https://api.data.gov.sg';
   }
 
   private async fetchJson<T>(url: string, retryAfterRateLimit = true): Promise<T> {

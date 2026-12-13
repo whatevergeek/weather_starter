@@ -106,27 +106,22 @@ describe('SingaporeWeatherClient weather metrics', () => {
           ],
         },
       },
-      'four-day-outlook': {
-        code: 0,
-        data: {
-          records: [
-            {
-              timestamp,
-              updatedTimestamp: timestamp,
-              forecasts: [
-                {
-                  day: 'Monday',
-                  timestamp: '2026-12-14T00:00:00+08:00',
-                  forecast: {
-                    text: 'Thundery Showers',
-                    summary: 'Afternoon thundery showers',
-                  },
-                  temperature: { low: 25, high: 34 },
-                },
-              ],
-            },
-          ],
-        },
+      '4-day-weather-forecast': {
+        api_info: { status: 'healthy' },
+        items: [
+          {
+            timestamp,
+            update_timestamp: timestamp,
+            forecasts: [
+              {
+                date: '2026-12-14',
+                timestamp: '2026-12-14T00:00:00+08:00',
+                forecast: 'Afternoon thundery showers',
+                temperature: { low: 25, high: 34 },
+              },
+            ],
+          },
+        ],
       },
     };
     const fetchMock = vi.fn(async (input: string | URL | Request) => {
@@ -166,7 +161,7 @@ describe('SingaporeWeatherClient weather metrics', () => {
       ],
       daily_forecast: [
         {
-          date: '2026-12-14T00:00:00+08:00',
+          date: '2026-12-14',
           forecast: 'Afternoon thundery showers',
           temperature_low_c: 25,
           temperature_high_c: 34,
@@ -187,7 +182,7 @@ describe('SingaporeWeatherClient weather metrics', () => {
         'pm25',
         'two-hr-forecast',
         'twenty-four-hr-forecast',
-        'four-day-outlook',
+        '4-day-weather-forecast',
       ].sort(),
     );
   });
