@@ -181,10 +181,27 @@ export class SingaporeWeatherClient {
   ) {}
 
   async getCurrentWeather(latitude: number, longitude: number): Promise<WeatherSnapshot> {
-    const forecastPayload = await this.fetchLatestForecastPayload().catch(() => null);
-    return forecastPayload
-      ? this.snapshotFromPayload(forecastPayload, latitude, longitude)
-      : this.emptyForecastSnapshot();
+    const [forecastResult, temperatureResult, dayResult] = await Promise.allSettled([
+      this.fetchLatestForecastPayload(),
+      this.fetchNearestReading('air-temperature', latitude, longitude),
+      this.fetchTwentyFourHourForecast(latitude, longitude),
+    ]);
+    const snapshot =
+      forecastResult.status === 'fulfilled'
+        ? this.snapshotFromPayload(forecastResult.value, latitude, longitude)
+        : this.emptyForecastSnapshot();
+
+    if (temperatureResult.status === 'fulfilled') {
+      snapshot.temperature_c = temperatureResult.value.value;
+      snapshot.observed_at = temperatureResult.value.timestamp ?? snapshot.observed_at;
+    }
+    if (dayResult.status === 'fulfilled') {
+      snapshot.forecast_low_c = dayResult.value.low;
+      snapshot.forecast_high_c = dayResult.value.high;
+      snapshot.forecast_periods = dayResult.value.periods;
+      snapshot.observed_at = dayResult.value.timestamp ?? snapshot.observed_at;
+    }
+    return snapshot;
   }
 
   async fetchLatestForecastPayload(): Promise<ForecastPayload> {

@@ -1,4 +1,4 @@
-import { createContext, useCallback, useContext, useEffect, useState } from 'react';
+import { createContext, useCallback, useContext, useEffect, useRef, useState } from 'react';
 import {
   listLocations,
   createLocation,
@@ -17,6 +17,7 @@ export function StoreProvider({ children }: ProviderProps) {
   const [isLoading, setIsLoading] = useState(true);
   const [refreshingId, setRefreshingId] = useState<number | null>(null);
   const [error, setError] = useState<unknown>(null);
+  const attemptedWeatherRefreshes = useRef(new Set<number>());
 
   const load = useCallback(async (): Promise<Location[]> => {
     try {
@@ -93,6 +94,16 @@ export function StoreProvider({ children }: ProviderProps) {
     },
     [load],
   );
+
+  useEffect(() => {
+    if (isLoading || effectiveSelectedId === null) return;
+    const selected = locations.find((location) => location.id === effectiveSelectedId);
+    if (!selected || selected.weather.temperature_c !== null) return;
+    if (attemptedWeatherRefreshes.current.has(selected.id)) return;
+
+    attemptedWeatherRefreshes.current.add(selected.id);
+    void refresh(selected.id);
+  }, [effectiveSelectedId, isLoading, locations, refresh]);
 
   const remove = useCallback(
     async (id: number) => {

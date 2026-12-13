@@ -2,7 +2,7 @@ import { mkdtemp, rm } from 'node:fs/promises';
 import { tmpdir } from 'node:os';
 import { join } from 'node:path';
 import request from 'supertest';
-import { afterAll, beforeAll, describe, expect, it } from 'vitest';
+import { afterAll, beforeAll, beforeEach, describe, expect, it } from 'vitest';
 import type { WeatherSnapshot } from '../weather.js';
 
 const weather: WeatherSnapshot = {
@@ -45,6 +45,11 @@ describe('locations API', () => {
         },
       },
     });
+  });
+
+  beforeEach(async () => {
+    const { resetStore } = await import('../db.js');
+    await resetStore();
   });
 
   afterAll(async () => {

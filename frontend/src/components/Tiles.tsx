@@ -100,6 +100,27 @@ export function AirQualityTile({ weather }: WeatherProps) {
   );
 }
 
+export function ConditionTile({ weather }: WeatherProps) {
+  const condition = weather?.condition?.trim();
+  const validPeriod = weather?.valid_period_text?.trim();
+  const hasCondition = Boolean(condition && condition !== 'Unavailable' && condition !== 'Not refreshed');
+
+  return (
+    <TileShell
+      icon={<CloudIcon className="h-3.5 w-3.5" />}
+      title="Condition"
+      className="col-span-2"
+    >
+      <div className="text-3xl font-light leading-tight text-white/95">
+        {hasCondition ? condition : 'Unavailable'}
+      </div>
+      <p className="mt-2 text-xs leading-snug text-white/70">
+        {validPeriod || 'Two-hour forecast for the nearest forecast area.'}
+      </p>
+    </TileShell>
+  );
+}
+
 export function WindTile({ weather }: WeatherProps) {
   const speedKmh = knotsToKmh(weather?.wind_speed_knots);
   const speed = formatNumber(speedKmh);
@@ -247,6 +268,7 @@ export function AveragesTile({ weather }: WeatherProps) {
 export function TileGrid({ weather }: WeatherProps) {
   return (
     <div className="grid grid-cols-2 gap-3 lg:grid-cols-4">
+      <ConditionTile weather={weather} />
       <AirQualityTile weather={weather} />
       <WindTile weather={weather} />
       <UVTile weather={weather} />
