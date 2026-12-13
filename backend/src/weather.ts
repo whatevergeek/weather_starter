@@ -1,5 +1,7 @@
 export class WeatherProviderError extends Error {}
 
+const RATE_LIMIT_RETRY_MS = 10_000;
+
 interface ForecastPayload {
   code?: number;
   errorMsg?: string;
@@ -122,19 +124,26 @@ interface TwentyFourHourPayload {
 }
 
 interface FourDayPayload {
-  items?: Array<{
-    update_timestamp?: string;
-    timestamp?: string;
-    forecasts?: Array<{
-      date?: string;
+  code?: number;
+  errorMsg?: string;
+  data?: {
+    records?: Array<{
       timestamp?: string;
-      forecast?: string;
-      temperature?: {
-        low?: number | string;
-        high?: number | string;
-      };
+      updatedTimestamp?: string;
+      forecasts?: Array<{
+        day?: string;
+        timestamp?: string;
+        forecast?: {
+          text?: string;
+          summary?: string;
+        };
+        temperature?: {
+          low?: number | string;
+          high?: number | string;
+        };
+      }>;
     }>;
-  }>;
+  };
 }
 
 export interface ForecastPeriod {
@@ -181,10 +190,26 @@ export class SingaporeWeatherClient {
   ) {}
 
   async getCurrentWeather(latitude: number, longitude: number): Promise<WeatherSnapshot> {
-    const [forecastResult, temperatureResult, dayResult] = await Promise.allSettled([
+    const [
+      forecastResult,
+      temperatureResult,
+      humidityResult,
+      rainfallResult,
+      windSpeedResult,
+      windDirectionResult,
+      uvResult,
+      dayResult,
+      fourDayResult,
+    ] = await Promise.allSettled([
       this.fetchLatestForecastPayload(),
       this.fetchNearestReading('air-temperature', latitude, longitude),
+      this.fetchNearestReading('relative-humidity', latitude, longitude),
+      this.fetchNearestReading('rainfall', latitude, longitude),
+      this.fetchNearestReading('wind-speed', latitude, longitude),
+      this.fetchNearestReading('wind-direction', latitude, longitude),
+      this.fetchUvIndex(),
       this.fetchTwentyFourHourForecast(latitude, longitude),
+      this.fetchFourDayForecast(),
     ]);
     const snapshot =
       forecastResult.status === 'fulfilled'
@@ -193,14 +218,44 @@ export class SingaporeWeatherClient {
 
     if (temperatureResult.status === 'fulfilled') {
       snapshot.temperature_c = temperatureResult.value.value;
-      snapshot.observed_at = temperatureResult.value.timestamp ?? snapshot.observed_at;
+    }
+    if (humidityResult.status === 'fulfilled') {
+      snapshot.humidity_percent = humidityResult.value.value;
+    }
+    if (rainfallResult.status === 'fulfilled') {
+      snapshot.rainfall_mm = rainfallResult.value.value;
+    }
+    if (windSpeedResult.status === 'fulfilled') {
+      snapshot.wind_speed_knots = windSpeedResult.value.value;
+    }
+    if (windDirectionResult.status === 'fulfilled') {
+      snapshot.wind_direction_degrees = windDirectionResult.value.value;
+    }
+    if (uvResult.status === 'fulfilled') {
+      snapshot.uv_index = uvResult.value.value;
     }
     if (dayResult.status === 'fulfilled') {
       snapshot.forecast_low_c = dayResult.value.low;
       snapshot.forecast_high_c = dayResult.value.high;
       snapshot.forecast_periods = dayResult.value.periods;
-      snapshot.observed_at = dayResult.value.timestamp ?? snapshot.observed_at;
     }
+    if (fourDayResult.status === 'fulfilled') {
+      snapshot.daily_forecast = fourDayResult.value.days;
+    }
+    snapshot.observed_at =
+      latestTimestamp([
+        snapshot.observed_at,
+        temperatureResult.status === 'fulfilled' ? temperatureResult.value.timestamp : null,
+        humidityResult.status === 'fulfilled' ? humidityResult.value.timestamp : null,
+        rainfallResult.status === 'fulfilled' ? rainfallResult.value.timestamp : null,
+        windSpeedResult.status === 'fulfilled' ? windSpeedResult.value.timestamp : null,
+        windDirectionResult.status === 'fulfilled'
+          ? windDirectionResult.value.timestamp
+          : null,
+        uvResult.status === 'fulfilled' ? uvResult.value.timestamp : null,
+        dayResult.status === 'fulfilled' ? dayResult.value.timestamp : null,
+        fourDayResult.status === 'fulfilled' ? fourDayResult.value.timestamp : null,
+      ]) ?? '';
     return snapshot;
   }
 
@@ -334,19 +389,25 @@ export class SingaporeWeatherClient {
 
   async fetchFourDayForecast(): Promise<{ days: DailyForecast[]; timestamp: string | null }> {
     const payload = await this.fetchJson<FourDayPayload>(
-      `${this.legacyApiBaseUrl()}/v1/environment/4-day-weather-forecast`,
+      `${this.apiBaseUrl()}/v2/real-time/api/four-day-outlook`,
     );
-    const item = payload.items?.[0];
+    if (payload.code !== undefined && payload.code !== 0) {
+      throw new WeatherProviderError(
+        payload.errorMsg ?? 'Weather provider returned a 4-day forecast error',
+      );
+    }
+
+    const record = payload.data?.records?.[0];
     return {
-      days: (item?.forecasts ?? [])
+      days: (record?.forecasts ?? [])
         .map((forecast) => ({
-          date: forecast.date ?? forecast.timestamp ?? '',
-          forecast: forecast.forecast ?? '',
+          date: forecast.timestamp ?? '',
+          forecast: forecast.forecast?.summary ?? forecast.forecast?.text ?? '',
           temperature_low_c: numberOrNull(forecast.temperature?.low),
           temperature_high_c: numberOrNull(forecast.temperature?.high),
         }))
         .filter((forecast) => forecast.date && forecast.forecast),
-      timestamp: item?.update_timestamp ?? item?.timestamp ?? null,
+      timestamp: record?.updatedTimestamp ?? record?.timestamp ?? null,
     };
   }
 
@@ -354,11 +415,7 @@ export class SingaporeWeatherClient {
     return this.options.baseUrl ?? 'https://api-open.data.gov.sg';
   }
 
-  private legacyApiBaseUrl(): string {
-    return 'https://api.data.gov.sg';
-  }
-
-  private async fetchJson<T>(url: string): Promise<T> {
+  private async fetchJson<T>(url: string, retryAfterRateLimit = true): Promise<T> {
     const controller = new AbortController();
     const timeout = setTimeout(() => controller.abort(), this.options.timeoutMs ?? 8000);
 
@@ -374,6 +431,11 @@ export class SingaporeWeatherClient {
 
       if (!response.ok) {
         if (response.status === 429) {
+          if (retryAfterRateLimit) {
+            clearTimeout(timeout);
+            await new Promise((resolve) => setTimeout(resolve, RATE_LIMIT_RETRY_MS));
+            return this.fetchJson<T>(url, false);
+          }
           throw new WeatherProviderError('Weather provider rate limit reached (HTTP 429)');
         }
         if (response.status === 401 || response.status === 403) {

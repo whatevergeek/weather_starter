@@ -53,7 +53,10 @@ export function StoreProvider({ children }: ProviderProps) {
         const created = await createLocation(payload);
         const next = await load();
         const targetId = created?.id ?? next[next.length - 1]?.id;
-        if (targetId) setSelectedId(targetId);
+        if (targetId) {
+          attemptedWeatherRefreshes.current.add(targetId);
+          setSelectedId(targetId);
+        }
         setIsAdding(false);
         logInteraction('location_created', {
           locationId: targetId,
@@ -98,7 +101,17 @@ export function StoreProvider({ children }: ProviderProps) {
   useEffect(() => {
     if (isLoading || effectiveSelectedId === null) return;
     const selected = locations.find((location) => location.id === effectiveSelectedId);
-    if (!selected || selected.weather.temperature_c !== null) return;
+    if (!selected) return;
+    const weather = selected.weather;
+    const hasMissingMetric = [
+      weather.temperature_c,
+      weather.humidity_percent,
+      weather.rainfall_mm,
+      weather.wind_speed_knots,
+      weather.wind_direction_degrees,
+      weather.uv_index,
+    ].some((value) => value === null);
+    if (!hasMissingMetric && weather.daily_forecast.length > 0) return;
     if (attemptedWeatherRefreshes.current.has(selected.id)) return;
 
     attemptedWeatherRefreshes.current.add(selected.id);

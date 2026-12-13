@@ -1,7 +1,7 @@
 import { CalendarIcon, CloudIcon } from './icons';
 import type { DailyForecast, WeatherSnapshot } from '../types';
 
-interface TenDayForecastProps {
+interface FourDayForecastProps {
   weather: WeatherSnapshot;
 }
 
@@ -46,7 +46,7 @@ function barOffsets(day: DailyForecast, range: WeekRange | null) {
   return { left, right };
 }
 
-export function TenDayForecast({ weather }: TenDayForecastProps) {
+export function FourDayForecast({ weather }: FourDayForecastProps) {
   const days = weather.daily_forecast;
   const range = computeWeekRange(days);
 
@@ -54,7 +54,7 @@ export function TenDayForecast({ weather }: TenDayForecastProps) {
     <section className="rounded-2xl border border-white/15 bg-white/[0.08] backdrop-blur-xl">
       <header className="flex items-center gap-2 border-b border-white/10 px-4 py-2 text-[11px] font-semibold uppercase tracking-[0.14em] text-white/60">
         <CalendarIcon />
-        <span>{days.length}-Day Forecast</span>
+        <span>4-Day Forecast</span>
       </header>
       <ul className="divide-y divide-white/5">
         {days.length > 0 ? (
