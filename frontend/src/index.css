@@ -28,6 +28,46 @@ input:focus-visible {
   @apply outline-none ring-2 ring-white/40 ring-offset-0;
 }
 
+.weather-map-frame .leaflet-container {
+  background: #dce8ed;
+  font: inherit;
+}
+
+.weather-map-marker {
+  border: 0;
+  background: transparent;
+}
+
+.weather-map-marker__label {
+  display: flex;
+  width: max-content;
+  min-width: 52px;
+  height: 30px;
+  align-items: center;
+  justify-content: center;
+  margin: 0 auto 4px;
+  padding: 0 10px;
+  border: 1px solid rgba(15, 23, 42, 0.12);
+  border-radius: 9999px;
+  background: rgba(255, 255, 255, 0.96);
+  color: #172033;
+  font-size: 14px;
+  font-weight: 650;
+  line-height: 1;
+  box-shadow: 0 2px 8px rgba(15, 23, 42, 0.25);
+}
+
+.weather-map-marker__dot {
+  display: block;
+  width: 13px;
+  height: 13px;
+  margin: 0 auto;
+  border: 3px solid #fff;
+  border-radius: 50%;
+  background: #64748b;
+  box-shadow: 0 1px 5px rgba(15, 23, 42, 0.5);
+}
+
 ::-webkit-scrollbar {
   width: 10px;
   height: 10px;

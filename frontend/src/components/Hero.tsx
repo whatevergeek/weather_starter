@@ -3,6 +3,7 @@ import { LocationIcon, RefreshIcon } from './icons';
 import { HourlyStrip } from './HourlyStrip';
 import { FourDayForecast } from './FourDayForecast';
 import { TileGrid } from './Tiles';
+import { WeatherMap } from './WeatherMap';
 import { formatTemperature, formatTime } from './format';
 
 export function Hero() {
@@ -63,6 +64,7 @@ export function Hero() {
 
         <HourlyStrip periods={selected.weather?.forecast_periods} />
         <FourDayForecast weather={selected.weather} />
+        <WeatherMap locations={locations} />
         <TileGrid weather={selected.weather} />
 
         <footer className="mt-2 flex flex-col items-center gap-3 pb-8 text-xs text-white/55">
