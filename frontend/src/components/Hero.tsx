@@ -5,6 +5,7 @@ import { FourDayForecast } from './FourDayForecast';
 import { TileGrid } from './Tiles';
 import { WeatherMap } from './WeatherMap';
 import { formatTemperature, formatTime } from './format';
+import { ThemeSelector } from './ThemeSelector';
 
 export function Hero() {
   const { locations, refresh, refreshingId } = useStore();
@@ -40,6 +41,9 @@ export function Hero() {
   return (
     <main className="flex-1 overflow-y-auto">
       <div className="mx-auto flex max-w-5xl flex-col gap-3 p-6 lg:p-8">
+        <div className="flex justify-end">
+          <ThemeSelector />
+        </div>
         <header className="flex flex-col items-center pt-6 pb-2 text-center">
           {isHome && (
             <div className="mb-2 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-[0.18em] text-white/70">
