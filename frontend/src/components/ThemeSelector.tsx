@@ -6,6 +6,8 @@ const THEMES = [
   { id: 'skyglass', label: 'Skyglass' },
   { id: 'monsoon-signal', label: 'Monsoon Signal' },
   { id: 'sunroom', label: 'Sunroom' },
+  { id: 'field-journal', label: 'Field Journal' },
+  { id: 'radar-room', label: 'Radar Room' },
 ] as const;
 
 type ThemeId = (typeof THEMES)[number]['id'];

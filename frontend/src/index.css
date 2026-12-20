@@ -104,6 +104,116 @@ html[data-theme='sunroom'] .text-amber-300 {
   color: #c87535;
 }
 
+html[data-theme='field-journal'] body {
+  background:
+    radial-gradient(95% 75% at 78% 0%, rgba(241, 224, 183, 0.62) 0%, transparent 60%),
+    radial-gradient(80% 70% at 0% 100%, rgba(119, 137, 91, 0.35) 0%, transparent 62%),
+    linear-gradient(160deg, #ded9c4 0%, #cdcbb2 52%, #b9bea0 100%);
+  color: #393b2d;
+}
+
+html[data-theme='field-journal'] .backdrop-blur-xl {
+  border-color: rgba(74, 79, 53, 0.24);
+  background-color: rgba(248, 245, 230, 0.8);
+  box-shadow: 0 8px 22px rgba(61, 65, 44, 0.1);
+  backdrop-filter: blur(12px);
+}
+
+html[data-theme='field-journal'] aside.backdrop-blur-2xl {
+  background-color: rgba(226, 225, 204, 0.94);
+  border-color: rgba(74, 79, 53, 0.2);
+}
+
+html[data-theme='field-journal'] [class*='text-white'] {
+  color: #393b2d !important;
+}
+
+html[data-theme='field-journal'] [class*='placeholder:text-white']::placeholder {
+  color: rgba(57, 59, 45, 0.5);
+}
+
+html[data-theme='field-journal'] main header h1,
+html[data-theme='field-journal'] main section > header {
+  font-family: Georgia, 'Times New Roman', serif;
+}
+
+html[data-theme='field-journal'] main section.rounded-2xl {
+  border-radius: 0.65rem;
+}
+
+html[data-theme='field-journal'] main section > header,
+html[data-theme='field-journal'] main section > p:first-child {
+  border-bottom-color: rgba(74, 79, 53, 0.2);
+}
+
+html[data-theme='field-journal'] .text-amber-300 {
+  color: #ad6a3d;
+}
+
+html[data-theme='radar-room'] body {
+  background:
+    radial-gradient(90% 70% at 82% 0%, rgba(18, 77, 107, 0.5) 0%, transparent 58%),
+    radial-gradient(75% 65% at 0% 100%, rgba(120, 70, 36, 0.18) 0%, transparent 60%),
+    linear-gradient(155deg, #111a25 0%, #0b121c 58%, #080d15 100%);
+  color: #e5f2f7;
+  font-variant-numeric: tabular-nums;
+}
+
+html[data-theme='radar-room'] .backdrop-blur-xl {
+  border-color: rgba(104, 190, 213, 0.26);
+  background-color: rgba(13, 27, 40, 0.9);
+  box-shadow: 0 8px 24px rgba(0, 0, 0, 0.24);
+  backdrop-filter: none;
+}
+
+html[data-theme='radar-room'] aside.backdrop-blur-2xl {
+  background-color: rgba(9, 18, 28, 0.96);
+  border-color: rgba(104, 190, 213, 0.18);
+  backdrop-filter: none;
+}
+
+html[data-theme='radar-room'] [class*='text-white'] {
+  color: #e5f2f7 !important;
+}
+
+html[data-theme='radar-room'] [class*='text-white/'] {
+  color: rgba(202, 222, 232, 0.76) !important;
+}
+
+html[data-theme='radar-room'] main > div {
+  gap: 0.65rem;
+}
+
+html[data-theme='radar-room'] main header h1 {
+  font-family: ui-sans-serif, system-ui, sans-serif;
+  font-weight: 600;
+  letter-spacing: 0.015em;
+}
+
+html[data-theme='radar-room'] main section.rounded-2xl {
+  border-radius: 0.45rem;
+  border-color: rgba(104, 190, 213, 0.24);
+}
+
+html[data-theme='radar-room'] main section > header {
+  color: #67d7e8 !important;
+  letter-spacing: 0.16em;
+}
+
+html[data-theme='radar-room'] main section .rounded-full {
+  border-radius: 0.3rem;
+}
+
+html[data-theme='radar-room'] .text-amber-300,
+html[data-theme='radar-room'] .text-sky-300 {
+  color: #ffbd62;
+}
+
+html[data-theme='radar-room'] button:focus-visible,
+html[data-theme='radar-room'] input:focus-visible {
+  --tw-ring-color: rgba(255, 189, 98, 0.8);
+}
+
 button,
 input {
   @apply transition;
