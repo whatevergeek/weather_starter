@@ -116,6 +116,10 @@ export function createLocationsRouter(options: LocationsRouterOptions = {}): Rou
 
       const snapshot = await weatherClient.getCurrentWeather(location.latitude, location.longitude);
       const updated = await updateWeather(locationId, snapshot);
+      if (!updated) {
+        response.status(404).json({ detail: 'Location not found' });
+        return;
+      }
       response.json(updated);
     } catch (error) {
       if (error instanceof WeatherProviderError) {
