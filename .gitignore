@@ -19,8 +19,8 @@ dist/
 .vite/
 
 # Astro / Starlight
-docs/.astro/
-docs/dist/
+.astro/
+dist/
 
 # Logs
 backend/logs/
