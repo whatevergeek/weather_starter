@@ -35,6 +35,7 @@ export function createLocationsRouter(options: LocationsRouterOptions = {}): Rou
     try {
       const latitude = Number(request.body?.latitude);
       const longitude = Number(request.body?.longitude);
+      const reuseNearestArea = request.body?.reuseNearestArea === true;
 
       if (Number.isNaN(latitude) || Number.isNaN(longitude)) {
         response.status(422).json({ detail: 'latitude and longitude are required' });
@@ -47,14 +48,32 @@ export function createLocationsRouter(options: LocationsRouterOptions = {}): Rou
         return;
       }
 
+      let snapshot: WeatherSnapshot | undefined;
+      if (reuseNearestArea) {
+        try {
+          snapshot = await weatherClient.getCurrentWeather(latitude, longitude);
+        } catch (error) {
+          if (!(error instanceof WeatherProviderError)) throw error;
+          response.status(502).json({ detail: 'Could not resolve the nearest forecast area' });
+          return;
+        }
+        const resolvedArea = snapshot.area;
+        if (resolvedArea) {
+          const existing = (await listLocations()).find(
+            (candidate) => candidate.weather.area?.toLocaleLowerCase() === resolvedArea.toLocaleLowerCase(),
+          );
+          if (existing) {
+            response.json(existing);
+            return;
+          }
+        }
+      }
+
       const location = await createLocation(latitude, longitude);
 
       try {
-        const snapshot = await weatherClient.getCurrentWeather(
-          location.latitude,
-          location.longitude,
-        );
-        const updated = await updateWeather(location.id, snapshot);
+        const weather = snapshot ?? await weatherClient.getCurrentWeather(location.latitude, location.longitude);
+        const updated = await updateWeather(location.id, weather);
         response.status(201).json(updated ?? location);
       } catch (error) {
         if (!(error instanceof WeatherProviderError)) throw error;

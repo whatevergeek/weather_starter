@@ -44,6 +44,7 @@ export interface Location {
 export interface CreateLocationPayload {
   latitude: number;
   longitude: number;
+  reuseNearestArea?: boolean;
 }
 
 export interface StoreValue {
@@ -55,7 +56,7 @@ export interface StoreValue {
   error: unknown;
   select: (id: number | null) => void;
   setAdding: (isAdding: boolean) => void;
-  create: (payload: CreateLocationPayload) => Promise<void>;
+  create: (payload: CreateLocationPayload) => Promise<Location>;
   remove: (id: number) => Promise<void>;
   refresh: (id: number) => Promise<void>;
 }

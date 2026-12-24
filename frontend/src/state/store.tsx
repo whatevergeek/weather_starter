@@ -48,7 +48,10 @@ export function StoreProvider({ children }: ProviderProps) {
   const create = useCallback(
     async (payload: CreateLocationPayload) => {
       setError(null);
-      logInteraction('location_create_submitted', payload);
+      const metadata = payload.reuseNearestArea
+        ? { source: 'browser_geolocation' }
+        : { latitude: payload.latitude, longitude: payload.longitude };
+      logInteraction('location_create_submitted', metadata);
       try {
         const created = await createLocation(payload);
         const next = await load();
@@ -60,14 +63,17 @@ export function StoreProvider({ children }: ProviderProps) {
         setIsAdding(false);
         logInteraction('location_created', {
           locationId: targetId,
-          latitude: created.latitude,
-          longitude: created.longitude,
+          ...(payload.reuseNearestArea
+            ? { source: 'browser_geolocation' }
+            : { latitude: created.latitude, longitude: created.longitude }),
         });
+        return created;
       } catch (err) {
         setError(err);
         logInteraction('location_create_failed', {
-          latitude: payload.latitude,
-          longitude: payload.longitude,
+          ...(payload.reuseNearestArea
+            ? { source: 'browser_geolocation' }
+            : { latitude: payload.latitude, longitude: payload.longitude }),
           error: err instanceof Error ? err.message : 'Unknown error',
         });
         throw err;
