@@ -103,7 +103,9 @@ export function AirQualityTile({ weather }: WeatherProps) {
 export function ConditionTile({ weather }: WeatherProps) {
   const condition = weather?.condition?.trim();
   const validPeriod = weather?.valid_period_text?.trim();
-  const hasCondition = Boolean(condition && condition !== 'Unavailable' && condition !== 'Not refreshed');
+  const hasCondition = Boolean(
+    condition && condition !== 'Unavailable' && condition !== 'Not refreshed',
+  );
 
   return (
     <TileShell

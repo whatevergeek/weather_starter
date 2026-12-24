@@ -12,6 +12,7 @@
     "reset": "node scripts/reset.mjs",
     "test": "vitest run",
     "test:watch": "vitest",
+    "format": "prettier --write \"frontend/**/*.{ts,tsx,js,jsx,css,html,json,md}\" \"backend/**/*.{ts,js,json,md}\" \"scripts/**/*.{mjs,js}\" \"config/**/*.json\" \"*.{json,md}\" \"docs/**/*.md\"",
     "db:generate": "drizzle-kit generate",
     "db:migrate": "drizzle-kit migrate"
   },

@@ -252,9 +252,7 @@ export class SingaporeWeatherClient {
         humidityResult.status === 'fulfilled' ? humidityResult.value.timestamp : null,
         rainfallResult.status === 'fulfilled' ? rainfallResult.value.timestamp : null,
         windSpeedResult.status === 'fulfilled' ? windSpeedResult.value.timestamp : null,
-        windDirectionResult.status === 'fulfilled'
-          ? windDirectionResult.value.timestamp
-          : null,
+        windDirectionResult.status === 'fulfilled' ? windDirectionResult.value.timestamp : null,
         uvResult.status === 'fulfilled' ? uvResult.value.timestamp : null,
         airQualityResult.status === 'fulfilled' ? airQualityResult.value.timestamp : null,
         dayResult.status === 'fulfilled' ? dayResult.value.timestamp : null,
@@ -645,7 +643,6 @@ function valueForRegion(
   if (!values || !region) return null;
   return numberOrNull(values[region]);
 }
-
 
 function defaultRegions(): RegionMetadata[] {
   return [

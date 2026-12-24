@@ -156,9 +156,7 @@ describe('SingaporeWeatherClient weather metrics', () => {
       air_quality_region: 'central',
       forecast_low_c: 25,
       forecast_high_c: 34,
-      forecast_periods: [
-        { label: '12 pm to 6 pm', forecast: 'Thundery Showers' },
-      ],
+      forecast_periods: [{ label: '12 pm to 6 pm', forecast: 'Thundery Showers' }],
       daily_forecast: [
         {
           date: '2026-12-14',
@@ -168,9 +166,7 @@ describe('SingaporeWeatherClient weather metrics', () => {
         },
       ],
     });
-    expect(
-      fetchMock.mock.calls.map(([url]) => String(url).split('/').pop()).sort(),
-    ).toEqual(
+    expect(fetchMock.mock.calls.map(([url]) => String(url).split('/').pop()).sort()).toEqual(
       [
         'air-temperature',
         'relative-humidity',
