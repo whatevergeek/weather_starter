@@ -6,13 +6,12 @@ Run commands from the repository root:
 
 ```bash
 npm run build       # Frontend TypeScript check + Vite build, then backend TypeScript compile
+npm run lint        # Lint frontend React and backend TypeScript files
 npm test            # Run backend Vitest tests once
 npm run test:watch  # Run backend tests in watch mode
 ```
 
 The frontend can be built separately with `npm run build -w frontend`. The backend TypeScript compiler can be run separately with `npx tsc -p backend/tsconfig.json`. Vitest is configured in `vitest.config.ts` to include `backend/src/**/*.test.ts`; there is no separate frontend test suite configured.
-
-There is no configured lint command or ESLint configuration in the repository. Do not report lint as passing unless a lint setup is added and run.
 
 ## SQLite and Drizzle
 

@@ -11,6 +11,5 @@ Weather Starter is a TypeScript weather dashboard with an Express API and a Reac
 ## Repository commands
 
 - `npm run build` builds the frontend and compiles backend TypeScript.
+- `npm run lint` lints frontend React and backend TypeScript files.
 - `npm test` runs the backend Vitest suite; the configured test pattern is `backend/src/**/*.test.ts`.
-
-No lint script or ESLint configuration is currently present.
