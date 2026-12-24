@@ -1,6 +1,30 @@
 ---
-title: Weather Starter
+title: Weather Starter Docs
+description: Architecture, development guides, and technical reference for Weather Starter.
 template: splash
 hero:
-  title: ''
+  tagline: A TypeScript weather dashboard for Singapore, built with React, Express, and SQLite.
+  actions:
+    - text: Get started
+      link: /getting-started/
+      icon: right-arrow
+    - text: View architecture
+      link: /architecture/
+      icon: external
+      variant: minimal
 ---
+
+Weather Starter saves Singapore coordinates and displays the latest available weather snapshot for each location. The frontend and API share one Node.js process during development and production.
+
+## Guides
+
+- [Getting started](/getting-started/) — install dependencies and run the dashboard or docs site.
+- [Development workflow](/development-workflow/) — build, lint, test, and work with the local database.
+- [Architecture](/architecture/) — follow browser requests through Express, SQLite, and data.gov.sg.
+
+## Reference
+
+- [Backend REST API](/backend-rest-api/) — routes, request bodies, and response behavior.
+- [Database schema](/database-schema/) — location and weather snapshot persistence.
+- [Frontend](/frontend/) — React state, components, and API client.
+- [Scripts and configuration](/scripts-and-configuration/) — environment variables and repository commands.

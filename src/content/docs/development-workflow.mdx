@@ -1,0 +1,42 @@
+---
+title: Development Workflow
+description: Build, lint, test, and maintain Weather Starter.
+---
+
+## Repository commands
+
+Run commands from the workspace root:
+
+| Command | What it does |
+| --- | --- |
+| `npm run dev` | Starts the backend in watch mode with Portless and Vite middleware. |
+| `npm run docs` | Starts the Astro Starlight documentation site. |
+| `npm run build` | Type-checks and builds the frontend, then compiles backend TypeScript. |
+| `npm run lint` | Lints frontend React and backend TypeScript source. |
+| `npm test` | Runs the backend Vitest suite once. |
+| `npm run test:watch` | Runs backend tests in watch mode. |
+| `npm run db:generate` | Generates a Drizzle migration from `backend/src/schema.ts`. |
+| `npm run db:migrate` | Applies pending migrations to the configured SQLite database. |
+| `npm run doctor` | Checks `/health` and `/api/locations` on the configured service URL. |
+
+The frontend has its own build command (`npm run build -w frontend`), which runs TypeScript and Vite. Backend tests match `backend/src/**/*.test.ts`; there is no separate frontend test suite configured.
+
+## Database changes
+
+Update `backend/src/schema.ts`, then generate a migration with `npm run db:generate`. Review the generated SQL and metadata in `backend/drizzle/`. Apply it locally with `npm run db:migrate`; the app also applies pending migrations when it opens the database.
+
+`DATABASE_PATH` selects the SQLite file. It defaults to `backend/weather.db`, which is ignored by Git. Do not commit local database files.
+
+`npm run reset` removes the configured database file and its SQLite WAL/SHM sidecars. This deletes local saved locations and weather snapshots.
+
+## Testing API routes
+
+The locations router accepts an injected `WeatherClient`. Route tests use that seam to provide deterministic weather responses without making live data.gov.sg requests. Keep provider parsing tests in `backend/src/weather.test.ts` and route behavior tests alongside the route implementation.
+
+## Build the docs site
+
+```bash
+npx astro build
+```
+
+Astro writes the static documentation output to the root `dist/` directory. Mermaid integration is registered before Starlight in `astro.config.mjs` so it can transform fenced diagram blocks during Markdown processing.

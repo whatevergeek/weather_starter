@@ -1,0 +1,36 @@
+---
+title: Getting Started
+description: Install dependencies and start Weather Starter locally.
+---
+
+## Requirements
+
+- Node.js 22 or newer. The backend uses Node's built-in `node:sqlite` module.
+- npm, included with Node.js.
+
+## Install and run
+
+From the repository root:
+
+```bash
+npm install
+npm run dev
+```
+
+The development command starts the Express server through Portless. The app is usually available at `http://weather-starter.localhost:1355`. Set `PORTLESS_PORT` to change the proxy port. `PORTLESS_HTTPS=0` disables local HTTPS.
+
+The first database connection creates the configured SQLite database directory and applies migrations from `backend/drizzle/`.
+
+## Run the documentation site
+
+```bash
+npm run docs
+```
+
+Astro serves Starlight at `http://localhost:4321` by default.
+
+## Add a location
+
+Use **Add Location** to enter a latitude and longitude. Coordinates must fall within the supported Singapore bounds: latitude `1.1–1.5` and longitude `103.6–104.1`. You can also choose **Use my location**; the browser asks for geolocation access and the API resolves the nearest forecast area. Browser geolocation generally requires localhost or a secure context.
+
+Weather is fetched when a location is created and when refreshed. A location can still be saved if the initial provider refresh fails; its weather fields then show unavailable values until a later refresh succeeds.

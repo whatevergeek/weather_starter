@@ -1,0 +1,40 @@
+---
+title: Frontend
+description: React dashboard structure, state management, and API access.
+---
+
+The frontend is a React 18 and TypeScript app built by Vite. `frontend/src/main.tsx` mounts `App`, which wraps the dashboard layout in `StoreProvider`.
+
+## Component structure
+
+| Module | Responsibility |
+| --- | --- |
+| `App.tsx` | Provides shared location state and renders the main layout. |
+| `state/store.tsx` | Loads locations, tracks selection/loading/errors, and implements create, remove, and refresh actions. |
+| `api.ts` | Sends relative requests to `/api` and reports API `detail` messages as errors. |
+| `components/Sidebar.tsx` | Searches saved areas and conditions, opens the add form, and lists location cards. |
+| `components/AddLocationForm.tsx` | Accepts coordinates or requests browser geolocation. |
+| `components/Hero.tsx` | Shows the selected location and composes forecasts, map, metric tiles, and refresh action. |
+| `components/HourlyStrip.tsx`, `FourDayForecast.tsx`, `Tiles.tsx` | Render forecast periods, daily forecast, and weather metrics. |
+| `components/WeatherMap.tsx` | Displays saved coordinates with Leaflet and OpenStreetMap tiles. |
+| `components/ThemeSelector.tsx` | Stores the selected visual theme in local storage. |
+
+## State and requests
+
+On mount, the store fetches `GET /api/locations`; if records exist, it selects the first one. Create and delete actions update the server and reload the list. Refresh posts to the refresh endpoint and reloads the list. The selected location is derived from the current list, so a deleted or stale selection falls back to the first remaining record.
+
+When a selected location has missing current metrics, an air-quality region, or daily forecast data, the store makes one automatic refresh attempt for that location during the current page session. This is separate from the manual **Refresh** button.
+
+Interaction events are posted to `/api/logs` with the current page path. Logging is fire-and-forget so a logging failure does not block dashboard actions.
+
+## Weather values
+
+Frontend types are in `frontend/src/types.ts`. Numeric measurements and provider metadata can be `null` when the source does not provide them. UI components display placeholders for unavailable values. Wind speed is stored in knots and converted for display where needed.
+
+## Build
+
+```bash
+npm run build -w frontend
+```
+
+This runs the frontend TypeScript project build and then creates production assets in `frontend/dist`. During development, the backend mounts Vite in middleware mode so API and frontend requests share the same origin.

@@ -1,0 +1,55 @@
+---
+title: Backend REST API
+description: Routes exposed by the Express server.
+---
+
+The server returns JSON for API responses, except where a route uses an empty `204` response. Location records contain `id`, `latitude`, `longitude`, `created_at`, and a `weather` snapshot. Error responses use `{ "detail": "..." }`.
+
+## Health and interaction logging
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /health` | Returns `{ "status": "healthy" }`. |
+| `POST /api/logs` | Logs a frontend interaction and returns `204`. |
+
+The log request accepts an `event` string matching `^[a-z][a-z0-9_.:-]{1,63}$`, plus optional `metadata` and `page`. Invalid event values return `422`.
+
+## Locations
+
+| Method and path | Behavior |
+| --- | --- |
+| `GET /api/locations` | Returns `{ "locations": Location[] }`, ordered by creation time descending and then ID descending. |
+| `POST /api/locations` | Creates a location and attempts its initial weather refresh. Returns `201` for a new location or the existing record when nearest-area reuse finds one. |
+| `GET /api/locations/:locationId` | Returns one location, or `404` if it does not exist. |
+| `DELETE /api/locations/:locationId` | Deletes one location and returns `204`, or `404` if the ID is invalid or missing. |
+| `POST /api/locations/:locationId/refresh` | Fetches and stores a fresh snapshot, returning the updated location. |
+
+### Create request
+
+```json
+{
+  "latitude": 1.3508,
+  "longitude": 103.839,
+  "reuseNearestArea": false
+}
+```
+
+`latitude` and `longitude` are required numeric values within latitude `1.1–1.5` and longitude `103.6–104.1`. The optional `reuseNearestArea` flag is only enabled for the browser geolocation flow. When true, the route fetches weather first, then returns an existing location if its resolved weather area matches case-insensitively.
+
+### Status codes
+
+| Status | Meaning |
+| --- | --- |
+| `201` | Location inserted. Initial provider refresh may have succeeded or failed. |
+| `204` | Successful delete or accepted interaction log. |
+| `404` | Location not found, or invalid delete ID. |
+| `409` | Exact latitude/longitude pair already exists. |
+| `422` | Missing/invalid coordinates or invalid interaction event. |
+| `502` | Weather provider failure during nearest-area resolution or explicit refresh. |
+| `500` | Unexpected server error. |
+
+On create, a provider failure after insertion is logged and the route still returns the saved location with its initial weather values. Provider failures on an explicit refresh return `502` with the provider error detail.
+
+## Weather snapshot
+
+The `weather` object carries condition and source metadata, observation and valid-period timestamps, current metrics, air-quality values and region, forecast periods, and daily forecasts. See [Database Schema](/database-schema/) for the complete field list and null behavior.

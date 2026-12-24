@@ -1,0 +1,33 @@
+---
+title: Database Schema
+description: SQLite persistence for locations and their latest weather snapshots.
+---
+
+The app stores one row per saved location in the SQLite `locations` table. Each row contains the coordinate, creation timestamp, and latest weather snapshot. Exact latitude/longitude pairs are unique. Weather data is replaced on refresh; the schema does not keep historical observations.
+
+## Fields
+
+| Column | Type | Nullable | Description |
+| --- | --- | --- | --- |
+| `id` | integer | no | Auto-incrementing primary key. |
+| `latitude`, `longitude` | real | no | Saved coordinate. |
+| `created_at` | text | no | ISO-like timestamp captured at insertion. |
+| `condition`, `observed_at`, `source`, `area`, `valid_period_text` | text | yes | Forecast condition and provider metadata. |
+| `temperature_c`, `humidity_percent`, `rainfall_mm`, `wind_speed_knots`, `wind_direction_degrees` | real | yes | Current readings. |
+| `forecast_low_c`, `forecast_high_c` | real | yes | Temperature bounds from the 24-hour forecast. |
+| `uv_index`, `psi_twenty_four_hourly`, `pm25_one_hourly` | real | yes | UV and air-quality readings. |
+| `air_quality_region` | text | yes | Region used for PSI and PM2.5 selection. |
+| `forecast_periods` | JSON text | no | 24-hour forecast periods (`label`, `forecast`). |
+| `daily_forecast` | JSON text | no | Daily entries (`date`, `forecast`, low/high temperature). |
+
+Nullable weather fields represent unavailable or not-yet-fetched metrics. Array columns are initialized to empty arrays.
+
+## Startup and migrations
+
+`backend/src/db.ts` opens `DATABASE_PATH` or defaults to `backend/weather.db`, enables SQLite WAL mode, and applies migrations from `backend/drizzle/`. Drizzle maps rows into API records and converts database column names to the snake_case weather snapshot fields.
+
+The schema source is `backend/src/schema.ts`. Generate a migration after schema changes with `npm run db:generate`; inspect and commit the generated SQL and metadata. Database files are local artifacts and should not be committed.
+
+## Reset local records
+
+`npm run reset` deletes the configured SQLite database and its `-wal` and `-shm` files. The script uses `DATABASE_PATH` when set, otherwise it targets `backend/weather.db`. This removes all locally saved locations and snapshots.

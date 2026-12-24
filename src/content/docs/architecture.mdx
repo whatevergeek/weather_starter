@@ -1,0 +1,75 @@
+---
+title: Architecture
+description: How the Weather Starter browser app, Express API, database, and weather provider fit together.
+---
+
+Weather Starter is a single-process Node.js application. Express serves the REST API and hosts the frontend: Vite middleware in development, or the static `frontend/dist` build in production. SQLite stores saved coordinates and each location's latest weather snapshot. `SingaporeWeatherClient` retrieves readings and forecasts from Singapore's public data.gov.sg APIs.
+
+## System overview
+
+```mermaid
+flowchart LR
+  Browser[Browser<br/>React dashboard] -->|HTTP /api| Express[Express app<br/>backend/src/server.ts]
+  Portless[Portless<br/>development URL] --> Express
+  Express -->|/api/locations| Router[Locations router]
+  Express -->|/api/logs| Logger[Structured logger]
+  Express -->|development| Vite[Vite middleware]
+  Express -->|production| Static[frontend/dist]
+  Router --> DB[(SQLite<br/>Drizzle + migrations)]
+  Router --> Client[SingaporeWeatherClient]
+  Client -->|HTTPS JSON| Gov[data.gov.sg APIs]
+  Router -->|JSON| Express
+```
+
+Portless is part of the development launch script. Production starts the compiled backend directly, listens on `PORT` (default `3000`), and serves the compiled frontend from Express.
+
+## Request and data flow
+
+```mermaid
+sequenceDiagram
+  actor User
+  participant UI as React UI and store
+  participant API as Express locations router
+  participant Weather as SingaporeWeatherClient
+  participant DB as SQLite
+  participant Gov as data.gov.sg
+
+  User->>UI: Add coordinates
+  UI->>API: POST /api/locations
+  API->>API: Validate Singapore bounds
+  API->>DB: Insert location with empty snapshot
+  API->>Weather: Fetch weather for coordinates
+  Weather->>Gov: Request forecasts and readings
+  Gov-->>Weather: JSON payloads
+  Weather-->>API: Normalized WeatherSnapshot
+  API->>DB: Update latest snapshot
+  API-->>UI: Location JSON
+  UI->>API: GET /api/locations
+  API->>DB: Read saved locations
+  DB-->>API: Location records
+  API-->>UI: { locations }
+```
+
+The browser API wrapper uses relative `/api` URLs. The store loads locations on mount, selects the first saved location when nothing is selected, and reloads the list after create, delete, or refresh operations. It may refresh a selected record if key weather metrics or the daily forecast are missing; each selected location is automatically attempted at most once per page session.
+
+## Main modules
+
+| Area | Files | Responsibility |
+| --- | --- | --- |
+| Server | `backend/src/server.ts` | Express setup, health and interaction log routes, API mounting, frontend delivery, error handling. |
+| Locations API | `backend/src/routes/locations.ts` | Input validation, duplicate and missing record handling, provider calls, HTTP responses. |
+| Provider client | `backend/src/weather.ts` | data.gov.sg requests, nearest station/region selection, response normalization. |
+| Persistence | `backend/src/schema.ts`, `backend/src/db.ts` | Drizzle schema, SQLite connection, migrations, and location CRUD. |
+| Frontend | `frontend/src/App.tsx`, `frontend/src/state/store.tsx`, `frontend/src/api.ts` | React composition, state and mutations, API requests and interaction logging. |
+
+## Adding a location
+
+Coordinates are validated at the API boundary and must be within Singapore bounds. A unique index prevents exact duplicate coordinate pairs. With `reuseNearestArea: true`, the API first resolves the provider area and returns an existing location for that area when available. Otherwise, it creates the coordinate and tries the initial refresh. Provider errors during that initial refresh are logged and the saved location is returned with its initial snapshot.
+
+## Refreshing weather
+
+The provider client requests current forecast, nearest station readings, UV, air quality, a 24-hour forecast, and a four-day forecast. These requests run concurrently. Successful results are merged into one snapshot; an individual failed request leaves that metric unavailable while other successful data can still be used. Refresh errors surfaced by the route return HTTP 502.
+
+## External dependencies
+
+Runtime weather data comes from `api-open.data.gov.sg` and the legacy `api.data.gov.sg` four-day forecast endpoint. The map uses OpenStreetMap tiles. Starlight and `astro-mermaid` power this documentation site and its Mermaid code blocks.

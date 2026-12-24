@@ -1,0 +1,38 @@
+---
+title: Scripts and Configuration
+description: Runtime settings and command entry points for local development.
+---
+
+## Environment variables
+
+| Variable | Default | Used for |
+| --- | --- | --- |
+| `WEATHER_API_KEY` | unset | Optional `x-api-key` header for data.gov.sg requests. |
+| `DATABASE_PATH` | `backend/weather.db` | SQLite database file path. |
+| `PORT` | `3000` | Production Express listener port. |
+| `PORTLESS_PORT` | `1355` | Portless development proxy port. |
+| `PORTLESS_HTTPS` | `0` | Controls local HTTPS behavior in the Portless dev script. |
+| `WEATHER_STARTER_URL` | `http://127.0.0.1:3000` | Base URL checked by `npm run doctor`. |
+| `LOG_FILE_PATH` | `backend/logs/app.log` | File destination for structured logs. |
+| `LOG_LEVEL` | `info` | Pino log level outside tests. |
+
+`.env.example` lists the weather key, Portless settings, and database path. `backend/src/server.ts` loads `.env` through `dotenv/config`.
+
+## Entry point scripts
+
+| Script | Purpose |
+| --- | --- |
+| `scripts/dev.mjs` | Starts `tsx watch backend/src/server.ts` through Portless and sets the local proxy defaults. |
+| `scripts/start.mjs` | Starts the compiled `backend/dist/server.js` with `NODE_ENV=production`. |
+| `scripts/doctor.mjs` | Requests `/health` and `/api/locations` from `WEATHER_STARTER_URL`. |
+| `scripts/reset.mjs` | Deletes the SQLite file plus WAL and SHM sidecars. |
+
+The server binds to `127.0.0.1`. In production mode, Express serves `frontend/dist`; otherwise, it dynamically starts Vite in middleware mode.
+
+## Logging and errors
+
+HTTP request logging uses Pino outside tests. Application logs are written to stdout and to `LOG_FILE_PATH`. The server's final error middleware returns a generic `500` JSON response while logging the underlying error. Expected validation and provider errors are handled in the route layer.
+
+## Workspace layout
+
+The root npm package owns the shared scripts and backend tooling. `frontend` and `backend` are npm workspaces. The Starlight site lives at the root in `astro.config.mjs` and `src/content/docs/`; `npm run docs` starts its development server.
