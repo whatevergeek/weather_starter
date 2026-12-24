@@ -56,6 +56,7 @@ describe('locations API', () => {
 
   beforeEach(async () => {
     weatherFailure = false;
+    weather.condition = 'Cloudy';
     const { resetStore } = await import('../db.js');
     await resetStore();
   });
@@ -125,6 +126,57 @@ describe('locations API', () => {
     await request(app).delete('/api/locations/1').expect(204);
     await request(app).get('/api/locations').expect(200).expect({ locations: [] });
     await request(app).delete('/api/locations/1').expect(404);
+  });
+
+  it('gets a location by id and returns 404 when it does not exist', async () => {
+    const created = await request(app)
+      .post('/api/locations')
+      .send({ latitude: 1.35, longitude: 103.85 })
+      .expect(201);
+
+    await request(app).get(`/api/locations/${created.body.id}`).expect(200).expect(created.body);
+    await request(app).get('/api/locations/999').expect(404).expect({ detail: 'Location not found' });
+  });
+
+  it('refreshes weather for an existing location', async () => {
+    const created = await request(app)
+      .post('/api/locations')
+      .send({ latitude: 1.35, longitude: 103.85 })
+      .expect(201);
+
+    weather.condition = 'Rainy';
+    const refreshed = await request(app)
+      .post(`/api/locations/${created.body.id}/refresh`)
+      .expect(200);
+
+    expect(refreshed.body.weather.condition).toBe('Rainy');
+    await request(app).post('/api/locations/999/refresh').expect(404);
+  });
+
+  it('returns a provider error when refreshing weather fails', async () => {
+    const created = await request(app)
+      .post('/api/locations')
+      .send({ latitude: 1.35, longitude: 103.85 })
+      .expect(201);
+    weatherFailure = true;
+
+    await request(app)
+      .post(`/api/locations/${created.body.id}/refresh`)
+      .expect(502)
+      .expect({ detail: 'provider unavailable' });
+  });
+
+  it('rejects missing and invalid location coordinates', async () => {
+    await request(app)
+      .post('/api/locations')
+      .send({ latitude: 1.35 })
+      .expect(422)
+      .expect({ detail: 'latitude and longitude are required' });
+    await request(app)
+      .post('/api/locations')
+      .send({ latitude: 1.51, longitude: 103.85 })
+      .expect(422);
+    expect((await request(app).get('/api/locations')).body.locations).toHaveLength(0);
   });
 
   it('creates a GPS location with the supplied coordinates and weather snapshot', async () => {
